@@ -1,0 +1,230 @@
+.section {
+  --showcase-ground: #f5f8f7;
+  --showcase-ink: #102f35;
+  --showcase-secondary: #486166;
+  --showcase-rule: #d6e1de;
+  --showcase-accent: #08675e;
+  --showcase-tab: #fff;
+  width: 100%;
+  padding: clamp(3.25rem, 6vw, 6rem) clamp(1.25rem, 4vw, 4rem);
+  background: var(--showcase-ground);
+  color: var(--showcase-ink);
+  text-align: left;
+  scroll-margin-top: 4.75rem;
+}
+
+:global(.dark) .section {
+  --showcase-ground: #0e2226;
+  --showcase-ink: #ecf5f2;
+  --showcase-secondary: #aac0bf;
+  --showcase-rule: #35504f;
+  --showcase-accent: #8ad6c7;
+  --showcase-tab: #233f40;
+}
+
+.container {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  padding-bottom: clamp(1.35rem, 2.6vw, 2.25rem);
+  border-bottom: 1px solid var(--showcase-rule);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: clamp(2.5rem, 4vw, 3.3rem);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  max-width: 100%;
+  gap: 0.2rem;
+  padding: 0.22rem;
+  background: var(--showcase-tab);
+  border: 1px solid var(--showcase-rule);
+  border-radius: 2rem;
+}
+
+.tabs button {
+  min-height: 2.5rem;
+  padding: 0.45rem clamp(0.7rem, 1.5vw, 1.15rem);
+  border-radius: inherit;
+  background: transparent;
+  color: var(--showcase-secondary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--showcase-ink);
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--showcase-ink);
+  color: var(--showcase-ground);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.77fr) minmax(0, 1.23fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-top: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.copy h3 {
+  max-width: 18ch;
+  margin: 0.7rem 0 0.95rem;
+  font-size: clamp(1.9rem, 3.2vw, 2.85rem);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+
+.method {
+  margin: 0;
+  color: var(--showcase-accent);
+  font-size: 0.79rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+
+.finding {
+  margin: 0;
+  color: var(--showcase-secondary);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.citation {
+  margin: 1.5rem 0 0.3rem;
+  color: var(--showcase-secondary);
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+.citation cite {
+  font-style: italic;
+}
+
+.articleLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  color: var(--showcase-accent);
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+
+.articleLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.figure {
+  margin: 0;
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(18rem, 27vw, 23rem);
+  padding: 1.2rem;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--showcase-rule);
+  border-radius: 0.8rem;
+  cursor: zoom-in;
+}
+
+.plate img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.expand {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid #d6e1de;
+  border-radius: 50%;
+  background: #fff;
+  color: #173e42;
+}
+
+.plate:hover .expand,
+.plate:focus-visible .expand {
+  background: #124d49;
+  border-color: #124d49;
+  color: #fff;
+}
+
+.figure figcaption {
+  margin-top: 0.6rem;
+  color: var(--showcase-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.section :is(a, button):focus-visible {
+  outline: 2px solid var(--showcase-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+  }
+
+  .copy h3 {
+    max-width: 25ch;
+  }
+
+  .citation {
+    margin-top: 0.9rem;
+  }
+
+  .plate {
+    height: auto;
+    padding: 0.85rem;
+  }
+
+  .plate img {
+    height: auto;
+    max-height: 24rem;
+  }
+
+  .expand {
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 1.55rem;
+    height: 1.55rem;
+  }
+}
