@@ -48,7 +48,7 @@ export default function IndexPage() {
               <p className={styles.kicker}><span aria-hidden="true" /> Open-source seismology</p>
               <h1 id="home-title">SpecFWAT</h1>
               <p className={styles.subtitle}>Full-waveform adjoint tomography</p>
-              <p className={styles.lede}>Image the crust and upper mantle with SPECFEM3D. Bring ambient noise and earthquake waveforms into a single inversion workflow.</p>
+              <p className={styles.lede}>Image the crust and upper mantle with SPECFEM3D. Bring ambient noise, local earthquakes, and teleseismic waveforms into an uniform inversion workflow.</p>
               <div className={styles.actions}>
                 <Link href="/docs" className={styles.primary}><BookOpen size={18} aria-hidden="true" /> Get started</Link>
                 <a href="https://github.com/xumi1993/SpecFWAT" className={styles.secondary}><Github size={18} aria-hidden="true" /> GitHub</a>
