@@ -1,8 +1,9 @@
 'use client'
 
-import { ArrowUpRight, Maximize2 } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
+import Zoom from 'react-medium-image-zoom'
 import styles from './ResearchShowcases.module.css'
 
 const studies = [
@@ -43,87 +44,135 @@ const studies = [
 ]
 
 export default function ResearchShowcases() {
-  const [selected, setSelected] = useState(0)
-  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const [{ selected, previous, direction }, setSlide] = useState({
+    selected: 0,
+    previous: -1,
+    direction: 'next',
+  })
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+  const count = studies.length
 
-  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const nextIndex = {
-      ArrowRight: (index + 1) % studies.length,
-      ArrowLeft: (index - 1 + studies.length) % studies.length,
-      Home: 0,
-      End: studies.length - 1,
-    }[event.key]
-    if (nextIndex === undefined) return
-    event.preventDefault()
-    setSelected(nextIndex)
-    tabs.current[nextIndex]?.focus()
+  function move(offset: number) {
+    if (count < 2 || offset === 0) return
+    setSlide(({ selected }) => ({
+      previous: selected,
+      selected: (selected + offset + count) % count,
+      direction: offset > 0 ? 'next' : 'previous',
+    }))
   }
 
+  function navigate(event: KeyboardEvent<HTMLDivElement>) {
+    const offsets: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      Home: -selected,
+      End: count - 1 - selected,
+    }
+    if (!(event.key in offsets)) return
+    event.preventDefault()
+    move(offsets[event.key])
+  }
+
+  function startSwipe(event: TouchEvent<HTMLDivElement>) {
+    // Touches inside the portalled zoom dialog also bubble through this carousel.
+    if (!event.currentTarget.contains(event.target as Node)) {
+      touchStart.current = null
+      return
+    }
+    const touch = event.touches[0]
+    touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+  }
+
+  function finishSwipe(event: TouchEvent<HTMLDivElement>) {
+    const start = touchStart.current
+    touchStart.current = null
+    if (!start || count < 2) return
+    const touch = event.changedTouches[0]
+    const dx = touch.clientX - start.x
+    const dy = touch.clientY - start.y
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return
+    if (event.cancelable) event.preventDefault()
+    move(dx < 0 ? 1 : -1)
+  }
+
+  if (count === 0) return null
+
   return (
-    <section className={styles.section} id="showcases" aria-labelledby="showcase-title">
+    <section className={styles.section} id="showcases" aria-labelledby="showcase-title" aria-roledescription="carousel">
       <div className={styles.container}>
         <div className={styles.header}>
           <h2 id="showcase-title">Research showcases</h2>
-          <div className={styles.tabs} role="tablist" aria-label="Study region">
-            {studies.map((study, index) => (
-              <button
-                key={study.id}
-                id={`showcase-tab-${study.id}`}
-                type="button"
-                role="tab"
-                aria-selected={selected === index}
-                aria-controls={`showcase-${study.id}`}
-                tabIndex={selected === index ? 0 : -1}
-                ref={element => { tabs.current[index] = element }}
-                onClick={() => setSelected(index)}
-                onKeyDown={event => navigate(event, index)}
-              >
-                {study.region}
+          {count > 1 && (
+            <div className={styles.controls} role="group" aria-label="Browse studies" onKeyDown={navigate}>
+              <span className={styles.counter} role="status" aria-atomic="true">
+                <span aria-hidden="true"><b>{selected + 1}</b> / {count}</span>
+                <span className="sr-only">{`Study ${selected + 1} of ${count}, ${studies[selected].region}`}</span>
+              </span>
+              <button type="button" aria-label="Previous study" aria-controls="showcase-slides" onClick={() => move(-1)}>
+                <ChevronLeft size={20} aria-hidden="true" />
               </button>
-            ))}
-          </div>
-        </div>
-        {studies.map((study, index) => (
-          <article
-            key={study.id}
-            className={styles.panel}
-            role="tabpanel"
-            id={`showcase-${study.id}`}
-            aria-labelledby={`showcase-tab-${study.id}`}
-            hidden={index !== selected}
-          >
-            <div className={styles.copy}>
-              <p className={styles.method}>{study.method}</p>
-              <h3>{study.title}</h3>
-              <p className={styles.finding}>{study.finding}</p>
-              <p className={styles.citation}>
-                <cite>{study.journal}</cite> · {study.year}
-              </p>
-              <a className={styles.articleLink} href={study.article} aria-label={`Read the ${study.region} study`}>
-                Read study <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+              <button type="button" aria-label="Next study" aria-controls="showcase-slides" onClick={() => move(1)}>
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
             </div>
-            <figure className={styles.figure}>
-              <a
-                className={styles.plate}
-                href={study.figure.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open full-resolution figure in a new tab: ${study.figure.caption}`}
-              >
-                <Image
-                  src={study.figure.url}
-                  width={study.figure.width}
-                  height={study.figure.height}
-                  sizes="(max-width: 760px) 92vw, (max-width: 1310px) 53vw, 700px"
-                  alt={study.figure.alt}
-                />
-                <span className={styles.expand} aria-hidden="true"><Maximize2 size={15} /></span>
-              </a>
-              <figcaption>{study.figure.caption}</figcaption>
-            </figure>
-          </article>
-        ))}
+          )}
+        </div>
+        <div
+          id="showcase-slides"
+          className={styles.viewport}
+          data-direction={direction}
+          onTouchStart={startSwipe}
+          onTouchEnd={finishSwipe}
+          onTouchCancel={() => { touchStart.current = null }}
+        >
+          {studies.map((study, index) => (
+            <article
+              key={study.id}
+              className={styles.panel}
+              id={`showcase-${study.id}`}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${count}, ${study.region}`}
+              aria-hidden={index !== selected}
+              inert={index !== selected}
+              hidden={index !== selected && index !== previous}
+              data-motion={previous === -1 ? undefined : index === selected ? 'enter' : 'leave'}
+            >
+              <div className={styles.copy}>
+                <p className={styles.method}><strong>{study.region}</strong> · {study.method}</p>
+                <h3>{study.title}</h3>
+                <p className={styles.finding}>{study.finding}</p>
+                <p className={styles.citation}>
+                  <cite>{study.journal}</cite> · {study.year}
+                </p>
+                <a className={styles.articleLink} href={study.article} aria-label={`Read the ${study.region} study`}>
+                  Read study <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+              <figure className={styles.figure}>
+                <div className={styles.plate}>
+                  <Zoom
+                    zoomImg={{ src: study.figure.url, srcSet: study.figure.url }}
+                    zoomMargin={8}
+                    IconUnzoom={X}
+                    a11yNameButtonZoom="Enlarge figure"
+                    a11yNameButtonUnzoom="Close enlarged figure"
+                    classDialog={styles.zoomDialog}
+                  >
+                    <Image
+                      src={study.figure.url}
+                      width={study.figure.width}
+                      height={study.figure.height}
+                      sizes="(max-width: 760px) 92vw, (max-width: 1310px) 53vw, 700px"
+                      alt={study.figure.alt}
+                    />
+                  </Zoom>
+                </div>
+                <figcaption>{study.figure.caption}</figcaption>
+              </figure>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   )

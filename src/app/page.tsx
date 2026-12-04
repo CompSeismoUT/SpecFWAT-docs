@@ -55,18 +55,21 @@ export default function IndexPage() {
               </div>
             </div>
             <figure className={styles.heroFigure}>
-              <figcaption>
-                <strong>Hangay Dome, Mongolia</strong>
-                <a href={paperPdf + '#page=12'} aria-label="View figure 13e–f in the paper by Xu et al.">Xu et al. · Fig. 13e–f <ArrowUpRight size={14} aria-hidden="true" /></a>
-              </figcaption>
               <Image
-                src="/hangay-velocity.webp"
-                width={1089}
-                height={939}
-                sizes="(max-width: 760px) 86vw, 420px"
+                src="/hangay-velocity-model.webp"
+                width={797}
+                height={422}
+                sizes="(max-width: 760px) 92vw, (max-width: 1340px) 48vw, 622px"
                 priority
-                alt="S-wave velocity and its perturbation along profile AA′ beneath the Hangay Dome, from the surface to 100 km depth."
+                alt="Three-dimensional model beneath the Hangay Dome. Red low-velocity bodies below the surface mark the interpreted magma reservoir."
               />
+              <figcaption>
+                <div>
+                  <strong>Hangay Dome, Mongolia</strong>
+                  <span>3D S-wave velocity model</span>
+                </div>
+                <a href={paperPdf + '#page=12'} aria-label="View figure 13d in the paper by Xu et al.">Xu et al. · Fig. 13d <ArrowUpRight size={14} aria-hidden="true" /></a>
+              </figcaption>
             </figure>
           </div>
           <div className={styles.heroFooter}>

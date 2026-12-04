@@ -32,9 +32,9 @@
 
 .heroGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
   align-items: center;
-  gap: clamp(2rem, 6vw, 7rem);
+  gap: clamp(2rem, 4vw, 3.5rem);
   padding-block: clamp(2.75rem, 4.75vw, 4.4rem);
 }
 
@@ -74,7 +74,14 @@
   color: #c1d1d1;
 }
 
-.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: fit-content;
+  max-width: 100%;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
 
 .primary, .secondary, .download, .doi, .capability a {
   display: inline-flex;
@@ -99,27 +106,26 @@
 
 .heroFigure {
   margin: 0;
-  padding: 1rem clamp(.8rem, 2vw, 1.65rem) 1.1rem;
-  border-radius: .75rem;
-  background: white;
-  color: #173a3c;
+  min-width: 0;
+  color: #eff8f5;
 }
 
 .heroFigure figcaption {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .25rem .75rem;
-  padding-bottom: .8rem;
-  margin-bottom: .75rem;
-  border-bottom: 1px solid #d8e2df;
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid #395458;
 }
 
-.heroFigure figcaption strong { font-size: .95rem; font-weight: 600; }
-.heroFigure a { display: inline-flex; align-items: center; gap: .2rem; font: .75rem/1.5 ui-monospace, Menlo, monospace; color: #31655f; }
+.heroFigure figcaption strong { display: block; font-size: 1rem; font-weight: 600; }
+.heroFigure figcaption span { color: #b3c9c6; font-size: .875rem; }
+.heroFigure a { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.5rem; font: .8125rem/1.5 ui-monospace, Menlo, monospace; color: #b5dcce; }
 .heroFigure a:hover, .heroFooter a:hover, .doi:hover, .capability a:hover { text-decoration: underline; text-underline-offset: .23em; }
-.heroFigure img { display: block; width: auto; max-width: 100%; height: auto; max-height: 18rem; margin-inline: auto; }
+.heroFigure img { display: block; width: 100%; height: auto; }
 
 .heroFooter {
   display: flex;
@@ -173,10 +179,10 @@
 
 @media (max-width: 760px) {
   .heroGrid { grid-template-columns: 1fr; gap: 1.75rem; padding-block: 2.5rem 1.75rem; }
+  .actions a { padding-inline: .75rem; }
   .intro h1 { font-size: clamp(4rem, 14vw, 6rem); }
   .subtitle { max-width: none; }
-  .heroFigure { width: 100%; max-width: 33rem; }
-  .heroFigure img { max-height: 14.5rem; }
+  .heroFigure { width: 100%; max-width: 36rem; margin-inline: auto; }
   .heroFooter a { font-size: .82rem; }
   .paperGrid { grid-template-columns: 1fr; gap: 1.15rem; }
   .paperLinks { flex-direction: row; justify-content: flex-start; flex-wrap: wrap; gap: .35rem 1.15rem; }

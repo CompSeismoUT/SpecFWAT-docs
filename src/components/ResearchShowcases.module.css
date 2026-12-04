@@ -4,7 +4,7 @@
   --showcase-secondary: #486166;
   --showcase-rule: #d6e1de;
   --showcase-accent: #08675e;
-  --showcase-tab: #fff;
+  --showcase-button: #fff;
   width: 100%;
   padding: clamp(3.25rem, 6vw, 6rem) clamp(1.25rem, 4vw, 4rem);
   background: var(--showcase-ground);
@@ -19,7 +19,7 @@
   --showcase-secondary: #aac0bf;
   --showcase-rule: #35504f;
   --showcase-accent: #8ad6c7;
-  --showcase-tab: #233f40;
+  --showcase-button: #233f40;
 }
 
 .container {
@@ -45,36 +45,51 @@
   font-weight: 600;
 }
 
-.tabs {
+.controls {
   display: flex;
-  max-width: 100%;
-  gap: 0.2rem;
-  padding: 0.22rem;
-  background: var(--showcase-tab);
-  border: 1px solid var(--showcase-rule);
-  border-radius: 2rem;
+  align-items: center;
+  gap: .45rem;
 }
 
-.tabs button {
-  min-height: 2.5rem;
-  padding: 0.45rem clamp(0.7rem, 1.5vw, 1.15rem);
-  border-radius: inherit;
-  background: transparent;
+.counter {
+  margin-right: .55rem;
   color: var(--showcase-secondary);
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
+  font: .875rem/1.4 ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter b { color: var(--showcase-ink); }
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--showcase-rule);
+  border-radius: 50%;
+  background: var(--showcase-button);
+  color: var(--showcase-ink);
   cursor: pointer;
 }
 
-.tabs button:hover {
-  color: var(--showcase-ink);
-}
-
-.tabs button[aria-selected='true'] {
+.controls button:hover {
+  border-color: var(--showcase-ink);
   background: var(--showcase-ink);
   color: var(--showcase-ground);
+}
+
+.viewport {
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 5px;
+  touch-action: pan-y pinch-zoom;
+  --enter-from: 100%;
+  --leave-to: -100%;
+}
+
+.viewport[data-direction='previous'] {
+  --enter-from: -100%;
+  --leave-to: 100%;
 }
 
 .panel {
@@ -89,6 +104,33 @@
   display: none;
 }
 
+.panel[data-motion='leave'] {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-motion='enter'] {
+    animation: slide-in 340ms cubic-bezier(.25, .75, .3, 1) both;
+  }
+
+  .panel[data-motion='leave'] {
+    animation: slide-out 340ms cubic-bezier(.25, .75, .3, 1) both;
+  }
+}
+
+@keyframes slide-in {
+  from { transform: translateX(var(--enter-from)); }
+  to { transform: translateX(0); }
+}
+
+@keyframes slide-out {
+  from { transform: translateX(0); visibility: visible; }
+  to { transform: translateX(var(--leave-to)); visibility: hidden; }
+}
+
 .copy h3 {
   max-width: 18ch;
   margin: 0.7rem 0 0.95rem;
@@ -101,11 +143,13 @@
 
 .method {
   margin: 0;
-  color: var(--showcase-accent);
-  font-size: 0.79rem;
-  font-weight: 650;
+  color: var(--showcase-secondary);
+  font-size: .8125rem;
+  font-weight: 500;
   letter-spacing: 0.025em;
 }
+
+.method strong { color: var(--showcase-accent); font-weight: 650; }
 
 .finding {
   margin: 0;
@@ -154,7 +198,13 @@
   background: #fff;
   border: 1px solid var(--showcase-rule);
   border-radius: 0.8rem;
-  cursor: zoom-in;
+}
+
+.plate :global([data-rmiz]),
+.plate :global([data-rmiz-content]) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 .plate img {
@@ -164,26 +214,18 @@
   object-fit: contain;
 }
 
-.expand {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 1px solid #d6e1de;
-  border-radius: 50%;
-  background: #fff;
-  color: #173e42;
+.plate :global([data-rmiz-btn-zoom]) {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.plate:hover .expand,
-.plate:focus-visible .expand {
-  background: #124d49;
-  border-color: #124d49;
-  color: #fff;
+.plate:has(:focus-visible) {
+  outline: 2px solid var(--showcase-accent);
+  outline-offset: 3px;
 }
+
+.zoomDialog :global([data-rmiz-modal-overlay]) { background: rgb(7 27 31 / 94%); }
+.zoomDialog :global([data-rmiz-btn-unzoom]) { background: #163e41; color: #fff; }
 
 .figure figcaption {
   margin-top: 0.6rem;
@@ -221,10 +263,4 @@
     max-height: 24rem;
   }
 
-  .expand {
-    top: 0.25rem;
-    right: 0.25rem;
-    width: 1.55rem;
-    height: 1.55rem;
-  }
 }
